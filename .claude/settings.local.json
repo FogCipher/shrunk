@@ -1,0 +1,25 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(ls \"C:/Projects/Shrunk/app/\\(tabs\\)/index.tsx\" \"C:/Projects/Shrunk/app/\\(tabs\\)/two.tsx\" 2>&1 || true)",
+      "Bash(pkill -f \"expo start\" 2>/dev/null; true)",
+      "Bash(pkill -f metro 2>/dev/null; pkill -f \"expo start\" 2>/dev/null; true)",
+      "Bash(npx kill-port:*)",
+      "Bash(cd:*)",
+      "Bash(cmd //c \"type C:\\\\Projects\\\\Shrunk\\\\supabase\\\\seed_community.sql\")",
+      "Bash(node scripts/import-products.js 2>&1 | head -30)",
+      "Bash(timeout 30 node scripts/import-products.js 2>&1 || true)",
+      "Bash(node -e \"\nfetch\\('https://world.openfoodfacts.org/api/v2/search?categories_tags_en=en:chips&countries_tags_en=united-states&fields=code,product_name,brands,quantity&page_size=5&page=1&sort_by=popularity_key', {\n  headers: { 'User-Agent': 'ShrunkApp/1.0 \\(shrunkapp@gmail.com\\)' }\n}\\).then\\(r => { console.log\\('Status:', r.status\\); return r.text\\(\\); }\\).then\\(t => console.log\\(t.substring\\(0, 500\\)\\)\\).catch\\(e => console.error\\('Error:', e.message\\)\\);\n\" 2>&1)",
+      "Bash(node -e \"\nconst SUPABASE_URL = 'https://ddlwolshfvjmcvvddpjn.supabase.co';\nconst SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRkbHdvbHNoZnZqbWN2dmRkcGpuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM2MzA5MzUsImV4cCI6MjA4OTIwNjkzNX0.7yS5dikY7vkQPuXsSM06ihcmoneoi0UcwtEurB44peg';\n\nfetch\\(SUPABASE_URL + '/rest/v1/products', {\n  method: 'POST',\n  headers: {\n    'Content-Type': 'application/json',\n    apikey: SUPABASE_KEY,\n    Authorization: 'Bearer ' + SUPABASE_KEY,\n    Prefer: 'resolution=ignore-duplicates,return=minimal',\n  },\n  body: JSON.stringify\\([{name:'Test',brand:'Test',category:'Test',barcode:'0000000000000',current_size:1,current_unit:'oz',shrinkflation_score:0}]\\),\n}\\).then\\(r => { console.log\\('Status:', r.status\\); return r.text\\(\\); }\\).then\\(t => console.log\\(t\\)\\).catch\\(e => console.error\\(e\\)\\);\n\" 2>&1)",
+      "Bash(node scripts/import-products.js 2>&1)",
+      "Bash(printf 'Y\\\\nInput\\\\n00008140-000C719102DB001C\\\\n')",
+      "Bash(npx eas-cli:*)",
+      "Bash(where winpty:*)",
+      "Bash(where script:*)",
+      "Bash(npm list:*)",
+      "Bash(winpty npx:*)",
+      "Bash(winpty \"/c/Program Files/nodejs/npx\" eas-cli device:create)",
+      "Bash(winpty node:*)"
+    ]
+  }
+}
