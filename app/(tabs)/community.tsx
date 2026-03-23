@@ -96,7 +96,7 @@ export default function CommunityScreen() {
 
   function handleFabPress() {
     if (!session) {
-      if (Platform.OS === 'web') window.alert('Sign in required\nGo to the Profile tab to sign in.');
+      router.navigate('/(tabs)/profile');
       return;
     }
     if (!isPremium && !premiumLoading) {

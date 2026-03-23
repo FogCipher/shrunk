@@ -2,8 +2,10 @@ import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
-import { Platform, Text, TextInput } from 'react-native';
+import { Platform, Text, TextInput, ActivityIndicator, View } from 'react-native';
 import { Colors } from '../constants/Theme';
+import { useAuth } from '../hooks/useAuth';
+import AuthGate from '../components/AuthGate';
 
 export { ErrorBoundary } from 'expo-router';
 
@@ -14,8 +16,6 @@ export const unstable_settings = {
 SplashScreen.preventAutoHideAsync();
 
 // Set Inter as the default font for ALL Text and TextInput components globally.
-// Uses defaultProps with a plain style object (not an array) to avoid
-// "Failed to set indexed property on CSSStyleDeclaration" on React Native Web.
 function setDefaultFont() {
   const defaultStyle = { fontFamily: 'Inter_400Regular' };
 
@@ -35,6 +35,8 @@ export default function RootLayout() {
     Inter_800ExtraBold: require('@expo-google-fonts/inter/800ExtraBold/Inter_800ExtraBold.ttf'),
   });
 
+  const { session, loading: authLoading } = useAuth();
+
   useEffect(() => {
     if (error) throw error;
   }, [error]);
@@ -48,6 +50,21 @@ export default function RootLayout() {
 
   if (!loaded) return null;
 
+  // Show loading spinner while checking for existing session
+  if (authLoading) {
+    return (
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#1c1c1e' }}>
+        <ActivityIndicator size="large" color="#e53935" />
+      </View>
+    );
+  }
+
+  // No session → show login/signup screen (auth gate)
+  if (!session) {
+    return <AuthGate />;
+  }
+
+  // Authenticated → show the app
   return (
     <Stack
       screenOptions={{

@@ -1,7 +1,7 @@
-﻿import { StyleSheet, Text, View, TextInput, Pressable, Platform, ScrollView } from 'react-native';
+import { StyleSheet, Text, View, TextInput, Pressable, Platform, ScrollView, ActivityIndicator } from 'react-native';
 import { useState } from 'react';
 import { useRouter } from 'expo-router';
-import { supabase } from '../../lib/supabase';
+import { useAuth } from '../../hooks/useAuth';
 import { usePremium } from '../../hooks/usePremium';
 import { Colors } from '../../constants/Theme';
 
@@ -16,20 +16,18 @@ function showAlert(title: string, message: string) {
 
 export default function ProfileScreen() {
   const router = useRouter();
+  const { session, loading: authLoading, signIn, signUp, signOut } = useAuth();
   const { isPremium } = usePremium();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
-  const [session, setSession] = useState<any>(null);
   const [errorMsg, setErrorMsg] = useState('');
 
   async function handleSignUp() {
-    console.log('[Profile] Sign up pressed, email:', email);
     setErrorMsg('');
     setLoading(true);
     try {
-      const { error } = await supabase.auth.signUp({ email, password });
-      console.log('[Profile] Sign up result, error:', error);
+      const { error } = await signUp(email, password);
       if (error) {
         setErrorMsg(error.message);
         showAlert('Sign Up Error', error.message);
@@ -37,7 +35,6 @@ export default function ProfileScreen() {
         showAlert('Success', 'Check your email to confirm your account!');
       }
     } catch (e: any) {
-      console.error('[Profile] Sign up exception:', e);
       setErrorMsg(e.message);
     } finally {
       setLoading(false);
@@ -45,30 +42,34 @@ export default function ProfileScreen() {
   }
 
   async function handleSignIn() {
-    console.log('[Profile] Sign in pressed, email:', email);
     setErrorMsg('');
     setLoading(true);
     try {
-      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-      console.log('[Profile] Sign in result, error:', error, 'session:', !!data?.session);
+      const { error } = await signIn(email, password);
       if (error) {
         setErrorMsg(error.message);
         showAlert('Sign In Error', error.message);
-      } else {
-        setSession(data.session);
       }
+      // session updates automatically via useAuth's onAuthStateChange
     } catch (e: any) {
-      console.error('[Profile] Sign in exception:', e);
       setErrorMsg(e.message);
     } finally {
       setLoading(false);
     }
   }
 
-  async function handleSignOut() {
-    console.log('[Profile] Sign out pressed');
-    await supabase.auth.signOut();
-    setSession(null);
+  function handleSignOut() {
+    // Fire and forget — auth gate in _layout.tsx handles the redirect
+    signOut();
+  }
+
+  // Show loading spinner while checking existing session
+  if (authLoading) {
+    return (
+      <View style={styles.container}>
+        <ActivityIndicator size="large" color="#e53935" />
+      </View>
+    );
   }
 
   if (session) {
@@ -99,7 +100,7 @@ export default function ProfileScreen() {
             <Text style={styles.upgradeIcon}>{'\u{1F680}'}</Text>
             <View style={styles.upgradeInfo}>
               <Text style={styles.upgradeTitle}>Upgrade to Premium</Text>
-              <Text style={styles.upgradeSub}>Barcode scanner, DMs, create posts, vote on reports</Text>
+              <Text style={styles.upgradeSub}>Ad-free, price charts, alerts, advanced filters, and more</Text>
             </View>
             <Text style={styles.upgradePrice}>$5/mo</Text>
           </Pressable>

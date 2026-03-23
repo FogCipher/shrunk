@@ -371,10 +371,13 @@ export default function NewReportScreen() {
         <Text style={styles.lockIcon}>&#128274;</Text>
         <Text style={styles.gateTitle}>Sign in required</Text>
         <Text style={styles.gateSub}>
-          Head to the Profile tab to sign in or create an account.
+          Sign in or create an account to report shrinkflation.
         </Text>
-        <Pressable style={styles.primaryBtn} onPress={() => router.back()}>
-          <Text style={styles.primaryBtnText}>Go Back</Text>
+        <Pressable style={styles.primaryBtn} onPress={() => router.navigate('/(tabs)/profile')}>
+          <Text style={styles.primaryBtnText}>Sign In</Text>
+        </Pressable>
+        <Pressable style={{ paddingVertical: 12 }} onPress={() => router.back()}>
+          <Text style={{ color: '#636366', fontSize: 14, fontWeight: '600' }}>Go Back</Text>
         </Pressable>
       </View>
     );

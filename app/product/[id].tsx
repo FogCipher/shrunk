@@ -239,8 +239,25 @@ export default function ProductScreen() {
         </Pressable>
       )}
 
-      {/* Price vs size impact callout */}
-      {sizeChange > 0 && hasPrice && (
+      {/* Premium gate for data retrieval */}
+      {!isPremium && (
+        <View style={styles.premiumGateCard}>
+          <Text style={styles.premiumGateIcon}>{'\u{1F512}'}</Text>
+          <Text style={styles.premiumGateTitle}>Unlock Full Product Data</Text>
+          <Text style={styles.premiumGateSub}>
+            Price history charts, size timeline, alerts, advanced filters, and community voting are Premium features.
+          </Text>
+          <Pressable
+            style={({ pressed }) => [styles.premiumGateBtn, pressed && { opacity: 0.9 }]}
+            onPress={() => router.push('/settings')}
+          >
+            <Text style={styles.premiumGateBtnText}>Upgrade — $5/mo</Text>
+          </Pressable>
+        </View>
+      )}
+
+      {/* Price vs size impact callout — PREMIUM ONLY */}
+      {isPremium && sizeChange > 0 && hasPrice && (
         <View style={styles.impactCard}>
           <Text style={styles.impactIcon}>&#128680;</Text>
           <View style={styles.impactText}>
@@ -254,6 +271,9 @@ export default function ProductScreen() {
         </View>
       )}
 
+      {/* === PREMIUM-ONLY DATA SECTIONS === */}
+      {isPremium && (
+      <>
       {/* Size timeline chart */}
       {history.length > 1 && (
         <View style={styles.section}>
@@ -457,12 +477,18 @@ export default function ProductScreen() {
             );
           })}
           {!isPremium && userId && (
-            <Text style={styles.votePremiumHint}>&#128274; Upgrade to Premium to vote on reports</Text>
+            <Pressable onPress={() => router.push('/settings')}>
+              <Text style={styles.votePremiumHint}>&#128274; Upgrade to Premium to vote on reports</Text>
+            </Pressable>
           )}
         </View>
       )}
 
-      {/* Report button */}
+      </>
+      )}
+      {/* END PREMIUM-ONLY DATA SECTIONS */}
+
+      {/* Report button — FREE for everyone */}
       <View style={styles.section}>
         <Pressable
           style={({ pressed }) => [styles.reportBtn, pressed && styles.reportBtnPressed]}
@@ -727,6 +753,33 @@ const styles = StyleSheet.create({
   reportBtnIcon: { fontSize: 28, marginRight: 14 },
   reportBtnText: { fontSize: 17, fontWeight: '700', fontFamily: 'Inter_700Bold', color: '#fff' },
   reportBtnSub: { fontSize: 13, color: 'rgba(255,255,255,0.8)', marginTop: 2 },
+
+  // Premium gate
+  premiumGateCard: {
+    margin: 16,
+    backgroundColor: '#2c2c2e',
+    borderRadius: 16,
+    padding: 24,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(229, 57, 53, 0.2)',
+  },
+  premiumGateIcon: { fontSize: 36, marginBottom: 10 },
+  premiumGateTitle: { fontSize: 18, fontWeight: '700', fontFamily: 'Inter_700Bold', color: '#f2f2f7', marginBottom: 6 },
+  premiumGateSub: { fontSize: 14, color: '#a1a1a6', textAlign: 'center', lineHeight: 20, marginBottom: 18 },
+  premiumGateBtn: {
+    backgroundColor: '#e53935',
+    paddingHorizontal: 28,
+    paddingVertical: 14,
+    borderRadius: 12,
+    width: '100%',
+    alignItems: 'center',
+    ...Platform.select({
+      web: { boxShadow: '0 4px 12px rgba(229,57,53,0.3)' },
+      default: { shadowColor: '#e53935', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 12, elevation: 6 },
+    }),
+  },
+  premiumGateBtnText: { color: '#fff', fontWeight: '700', fontFamily: 'Inter_700Bold', fontSize: 16 },
 
   // Barcode
   barcodeRow: {

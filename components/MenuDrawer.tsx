@@ -19,6 +19,7 @@ interface MenuDrawerProps {
 }
 
 const MENU_ITEMS = [
+  { key: 'scan', icon: '\u{1F4F7}', label: 'Scan Barcode', route: '/(tabs)/scan' },
   { key: 'profile', icon: '\u{1F464}', label: 'Profile', route: '/(tabs)/profile' },
   { key: 'stores', icon: '\u{1F3EA}', label: 'Store Comparison', route: '/(tabs)/stores' },
   { key: 'premium', icon: '\u{1F680}', label: 'Subscription', route: '/settings', premiumLabel: 'Premium' },
@@ -38,12 +39,18 @@ export default function MenuDrawer({ visible, onClose }: MenuDrawerProps) {
 
   function handleNav(route: string) {
     onClose();
-    setTimeout(() => router.push(route as any), 150);
+    // Use navigate (not push) so tab routes actually switch tabs
+    // 300ms delay ensures the modal fully dismisses on Android before navigating
+    setTimeout(() => router.navigate(route as any), 300);
   }
 
-  async function handleSignOut() {
+  function handleSignOut() {
+    // Close the drawer FIRST to unmount the Modal, then sign out
+    // The Modal can block the UI if it's still mounted during auth state change
     onClose();
-    await signOut();
+    setTimeout(() => {
+      signOut();
+    }, 400);
   }
 
   if (!visible) return null;
@@ -64,34 +71,21 @@ export default function MenuDrawer({ visible, onClose }: MenuDrawerProps) {
         exiting={SlideOutRight.duration(200)}
         style={styles.drawer}
       >
-        {/* Header */}
+        {/* Header — user is always signed in (auth gate enforces this) */}
         <View style={styles.drawerHeader}>
-          {session ? (
-            <>
-              <View style={styles.avatarCircle}>
-                <Text style={styles.avatarText}>
-                  {(session.user.email ?? '?').charAt(0).toUpperCase()}
-                </Text>
-              </View>
-              <View style={styles.headerInfo}>
-                <Text style={styles.headerEmail} numberOfLines={1}>{session.user.email}</Text>
-                <View style={[styles.planBadge, isPremium && styles.planBadgePremium]}>
-                  <Text style={[styles.planBadgeText, isPremium && styles.planBadgeTextPremium]}>
-                    {isPremium ? 'Premium' : 'Free Plan'}
-                  </Text>
-                </View>
-              </View>
-            </>
-          ) : (
-            <>
-              <View style={[styles.avatarCircle, styles.avatarGuest]}>
-                <Text style={styles.avatarText}>{'\u{1F464}'}</Text>
-              </View>
-              <View style={styles.headerInfo}>
-                <Text style={styles.headerEmail}>Not signed in</Text>
-              </View>
-            </>
-          )}
+          <View style={styles.avatarCircle}>
+            <Text style={styles.avatarText}>
+              {(session?.user.email ?? '?').charAt(0).toUpperCase()}
+            </Text>
+          </View>
+          <View style={styles.headerInfo}>
+            <Text style={styles.headerEmail} numberOfLines={1}>{session?.user.email ?? ''}</Text>
+            <View style={[styles.planBadge, isPremium && styles.planBadgePremium]}>
+              <Text style={[styles.planBadgeText, isPremium && styles.planBadgeTextPremium]}>
+                {isPremium ? 'Premium' : 'Free Plan'}
+              </Text>
+            </View>
+          </View>
           <Pressable onPress={onClose} style={styles.closeBtn}>
             <Text style={styles.closeBtnText}>{'\u{2715}'}</Text>
           </Pressable>
@@ -140,24 +134,15 @@ export default function MenuDrawer({ visible, onClose }: MenuDrawerProps) {
           })}
         </View>
 
-        {/* Sign in / Sign out at bottom */}
+        {/* Sign out at bottom */}
         <View style={styles.drawerFooter}>
-          {session ? (
-            <Pressable
-              style={({ pressed }) => [styles.signOutRow, pressed && { opacity: 0.8 }]}
-              onPress={handleSignOut}
-            >
-              <Text style={styles.signOutIcon}>{'\u{1F6AA}'}</Text>
-              <Text style={styles.signOutText}>Sign Out</Text>
-            </Pressable>
-          ) : (
-            <Pressable
-              style={({ pressed }) => [styles.signInRow, pressed && { opacity: 0.9 }]}
-              onPress={() => handleNav('/(tabs)/profile')}
-            >
-              <Text style={styles.signInText}>Sign In</Text>
-            </Pressable>
-          )}
+          <Pressable
+            style={({ pressed }) => [styles.signOutRow, pressed && { opacity: 0.8 }]}
+            onPress={handleSignOut}
+          >
+            <Text style={styles.signOutIcon}>{'\u{1F6AA}'}</Text>
+            <Text style={styles.signOutText}>Sign Out</Text>
+          </Pressable>
           <Text style={styles.versionText}>Shrunk v1.0.0</Text>
         </View>
       </Animated.View>
@@ -206,6 +191,8 @@ const styles = StyleSheet.create({
     marginRight: 12,
   },
   avatarGuest: { backgroundColor: '#3a3a3c' },
+  signInHeader: { flexDirection: 'row', alignItems: 'center', flex: 1 },
+  signInHint: { fontSize: 12, color: '#e53935', fontWeight: '600', fontFamily: 'Inter_600SemiBold' },
   avatarText: { color: '#fff', fontSize: 18, fontWeight: '800', fontFamily: 'Inter_800ExtraBold' },
   headerInfo: { flex: 1 },
   headerEmail: { fontSize: 14, fontWeight: '600', fontFamily: 'Inter_600SemiBold', color: '#f2f2f7', marginBottom: 4 },

@@ -11,7 +11,7 @@ export default function AboutScreen() {
         />
       </View>
 
-      <Text style={styles.tagline}>They shrink, But we're flink.</Text>
+      <Text style={styles.tagline}>They Shrink, We Think.</Text>
       <Text style={styles.version}>Version 1.0.0</Text>
 
       <View style={styles.card}>

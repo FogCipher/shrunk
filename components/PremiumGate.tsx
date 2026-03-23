@@ -8,11 +8,13 @@ interface PremiumGateProps {
 }
 
 const PERKS = [
+  { icon: '\u{1F6AB}', label: 'Ad-Free Experience' },
+  { icon: '\u{1F4C8}', label: 'Price History & Charts' },
+  { icon: '\u{1F514}', label: 'Shrinkflation Alerts' },
+  { icon: '\u{1F50D}', label: 'Advanced Filters' },
   { icon: '\u{1F4F7}', label: 'Barcode Scanner' },
-  { icon: '\u{1F4AC}', label: 'Direct Messages' },
-  { icon: '\u{270F}\u{FE0F}', label: 'Create Posts' },
   { icon: '\u{2705}', label: 'Vote on Reports' },
-  { icon: '\u{1F50D}', label: 'Advanced Search Filters' },
+  { icon: '\u{1F4AC}', label: 'Direct Messages' },
 ];
 
 export default function PremiumGate({ feature, children }: PremiumGateProps) {

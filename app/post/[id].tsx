@@ -238,16 +238,16 @@ export default function PostScreen() {
           </View>
         </View>
       ) : session ? (
-        <View style={styles.commentBar}>
+        <Pressable style={styles.commentBar} onPress={() => router.push('/settings')}>
           <View style={styles.premiumPrompt}>
             <Text style={styles.premiumPromptIcon}>&#128274;</Text>
             <Text style={styles.premiumPromptText}>Upgrade to Premium to comment</Text>
           </View>
-        </View>
+        </Pressable>
       ) : (
-        <View style={styles.commentBar}>
+        <Pressable style={styles.commentBar} onPress={() => router.navigate('/(tabs)/profile')}>
           <Text style={styles.signInPrompt}>Sign in to comment</Text>
-        </View>
+        </Pressable>
       )}
     </View>
   );

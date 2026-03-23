@@ -9,7 +9,7 @@ import {
   Platform,
 } from 'react-native';
 import { useState, useEffect, useCallback } from 'react';
-import { useRouter } from 'expo-router';
+import { useRouter, useLocalSearchParams, useGlobalSearchParams } from 'expo-router';
 import { supabase } from '../../lib/supabase';
 import { Colors, cardShadow } from '../../constants/Theme';
 import { ScalePressable } from '../../components/Animated';
@@ -17,7 +17,7 @@ import type { Database } from '../../lib/database.types';
 
 type Product = Database['public']['Tables']['products']['Row'];
 
-const CATEGORIES = ['All', 'Snacks', 'Beverages', 'Household', 'Frozen', 'Candy', 'Coffee', 'Cereal', 'Pantry', 'Personal Care', 'Condiments', 'Dairy'];
+const CATEGORIES = ['All', 'Beverages', 'Dairy', 'Snacks', 'Meat', 'Condiments', 'Bread & Bakery', 'Pantry', 'Produce', 'Cereal & Breakfast', 'Personal Care', 'Seafood', 'Frozen', 'Canned Goods', 'Household', 'Health & Supplements', 'Prepared Meals'];
 
 function scoreBadgeColor(score: number): { bg: string; text: string } {
   if (score < 5) return { bg: 'rgba(76,175,80,0.15)', text: '#66bb6a' };
@@ -26,11 +26,22 @@ function scoreBadgeColor(score: number): { bg: string; text: string } {
 }
 
 export default function SearchScreen() {
+  const localParams = useLocalSearchParams<{ category?: string }>();
+  const globalParams = useGlobalSearchParams<{ category?: string }>();
+  // Use whichever param source has a value — global is more reliable for cross-tab nav
+  const incomingCategory = localParams.category || globalParams.category;
   const [query, setQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState('All');
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const router = useRouter();
+
+  // Accept category from navigation params (e.g. from home screen category chips)
+  useEffect(() => {
+    if (incomingCategory && CATEGORIES.includes(incomingCategory)) {
+      setActiveCategory(incomingCategory);
+    }
+  }, [incomingCategory]);
 
   const fetchProducts = useCallback(async () => {
     setLoading(true);
@@ -48,7 +59,7 @@ export default function SearchScreen() {
         q = q.eq('category', activeCategory);
       }
 
-      const { data, error } = await q;
+      const { data, error } = await q.limit(50);
       if (error) {
         console.error('[Search] query error:', error);
         setProducts([]);

@@ -15,7 +15,7 @@ const FAQ = [
   },
   {
     q: 'What does Premium include?',
-    a: 'Premium ($5/mo) unlocks barcode scanning, direct messages, creating community posts, voting on reports, and advanced search filters.',
+    a: 'Premium ($5/mo) removes ads and unlocks price history charts, shrinkflation alerts, advanced filters, barcode scanner, data export, community voting, and the Worst Offenders leaderboard.',
   },
   {
     q: 'How do I cancel my subscription?',

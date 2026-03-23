@@ -48,11 +48,19 @@ export default function HomeScreen() {
   const [categories, setCategories] = useState<CategoryCount[]>([]);
   const [loading, setLoading] = useState(true);
 
+  // Hardcoded clean categories — avoids fetching all 67K products just for counts
+  const CLEAN_CATEGORIES = [
+    'Beverages', 'Dairy', 'Snacks', 'Meat', 'Condiments',
+    'Bread & Bakery', 'Pantry', 'Produce', 'Cereal & Breakfast',
+    'Personal Care', 'Seafood', 'Frozen', 'Canned Goods',
+    'Household', 'Health & Supplements', 'Prepared Meals',
+  ];
+
   useEffect(() => {
     let cancelled = false;
 
     async function load() {
-      const [offendersRes, reportsRes, productsRes] = await Promise.all([
+      const [offendersRes, reportsRes] = await Promise.all([
         supabase
           .from('products')
           .select('*')
@@ -64,9 +72,6 @@ export default function HomeScreen() {
           .select('*, products(name, brand)')
           .order('created_at', { ascending: false })
           .limit(5),
-        supabase
-          .from('products')
-          .select('category'),
       ]);
 
       if (cancelled) return;
@@ -74,16 +79,8 @@ export default function HomeScreen() {
       setWorstOffenders(offendersRes.data ?? []);
       setRecentReports((reportsRes.data as Report[] | null) ?? []);
 
-      const catMap: Record<string, number> = {};
-      (productsRes.data ?? []).forEach((p) => {
-        const cat = p.category ?? 'Other';
-        catMap[cat] = (catMap[cat] || 0) + 1;
-      });
-      setCategories(
-        Object.entries(catMap)
-          .map(([category, count]) => ({ category, count }))
-          .sort((a, b) => b.count - a.count)
-      );
+      // Use hardcoded categories instead of fetching all products
+      setCategories(CLEAN_CATEGORIES.map((cat) => ({ category: cat, count: 0 })));
 
       setLoading(false);
     }
@@ -113,7 +110,7 @@ export default function HomeScreen() {
               style={styles.heroLogo}
               resizeMode="contain"
             />
-            <Text style={styles.heroTitle}>They shrink,{'\n'}But we're flink.</Text>
+            <Text style={styles.heroTitle}>They Shrink,{'\n'}We Think.</Text>
             <Text style={styles.heroSub}>Spotting sneaky downsizes before your wallet does.</Text>
             <ScalePressable
               style={styles.ctaButton}
@@ -122,6 +119,7 @@ export default function HomeScreen() {
               <Text style={styles.ctaText}>Report Shrinkflation</Text>
             </ScalePressable>
           </Animated.View>
+
         </View>
 
         {/* Premium upsell */}
@@ -140,7 +138,7 @@ export default function HomeScreen() {
               <View style={styles.premiumContent}>
                 <View style={styles.premiumInfo}>
                   <Text style={styles.premiumTitle}>{'\u{1F680}'} Unlock Premium</Text>
-                  <Text style={styles.premiumSub}>Scan barcodes, DM users, create posts, and vote on reports.</Text>
+                  <Text style={styles.premiumSub}>Ad-free, price history charts, alerts, advanced filters, and more.</Text>
                 </View>
                 <View style={styles.premiumPriceBadge}>
                   <Text style={styles.premiumPriceText}>$5/mo</Text>
@@ -156,7 +154,7 @@ export default function HomeScreen() {
           </View>
         ) : (
           <>
-            {/* Worst Offenders */}
+            {/* Worst Offenders — Premium only */}
             {worstOffenders.length > 0 && (
               <AnimatedSection delay={200} style={styles.section}>
                 <View style={styles.sectionHeader}>
@@ -164,48 +162,61 @@ export default function HomeScreen() {
                     <Text style={styles.sectionTitle}>Worst Offenders</Text>
                     <Text style={styles.sectionSub}>Products that shrank the most</Text>
                   </View>
-                  <Pressable onPress={() => router.push('/(tabs)/search')}>
-                    <Text style={styles.seeAll}>See all &#8594;</Text>
-                  </Pressable>
+                  {isPremium && (
+                    <Pressable onPress={() => router.navigate('/(tabs)/search')}>
+                      <Text style={styles.seeAll}>See all &#8594;</Text>
+                    </Pressable>
+                  )}
                 </View>
-                <ScrollView
-                  horizontal
-                  showsHorizontalScrollIndicator={false}
-                  contentContainerStyle={styles.hScroll}
-                >
-                  {worstOffenders.map((product, i) => {
-                    const colors = scoreBadgeColor(product.shrinkflation_score);
-                    return (
-                      <ScalePressable
-                        key={product.id}
-                        style={styles.offenderCard}
-                        onPress={() => router.push(`/product/${product.id}`)}
-                      >
-                        {/* Rank */}
-                        <View style={[styles.offenderRank, i === 0 && styles.offenderRankGold]}>
-                          <Text style={styles.offenderRankText}>#{i + 1}</Text>
-                        </View>
-                        {/* Score */}
-                        <View style={[styles.offenderBadge, { backgroundColor: colors.bg }]}>
-                          <Text style={[styles.offenderScore, { color: colors.text }]}>
-                            {product.shrinkflation_score.toFixed(1)}%
-                          </Text>
-                          <Text style={[styles.offenderScoreLabel, { color: colors.text }]}>shrunk</Text>
-                        </View>
-                        <Text style={styles.offenderName} numberOfLines={2}>{product.name}</Text>
-                        <Text style={styles.offenderBrand} numberOfLines={1}>{product.brand}</Text>
-                        <View style={styles.offenderMeta}>
-                          <Text style={styles.offenderSize}>
-                            {product.current_size} {product.current_unit}
-                          </Text>
-                          {product.current_price != null && (
-                            <Text style={styles.offenderPrice}>${product.current_price.toFixed(2)}</Text>
-                          )}
-                        </View>
-                      </ScalePressable>
-                    );
-                  })}
-                </ScrollView>
+                {isPremium ? (
+                  <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={styles.hScroll}
+                  >
+                    {worstOffenders.map((product, i) => {
+                      const colors = scoreBadgeColor(product.shrinkflation_score);
+                      return (
+                        <ScalePressable
+                          key={product.id}
+                          style={styles.offenderCard}
+                          onPress={() => router.push(`/product/${product.id}`)}
+                        >
+                          {/* Rank */}
+                          <View style={[styles.offenderRank, i === 0 && styles.offenderRankGold]}>
+                            <Text style={styles.offenderRankText}>#{i + 1}</Text>
+                          </View>
+                          {/* Score */}
+                          <View style={[styles.offenderBadge, { backgroundColor: colors.bg }]}>
+                            <Text style={[styles.offenderScore, { color: colors.text }]}>
+                              {product.shrinkflation_score.toFixed(1)}%
+                            </Text>
+                            <Text style={[styles.offenderScoreLabel, { color: colors.text }]}>shrunk</Text>
+                          </View>
+                          <Text style={styles.offenderName} numberOfLines={2}>{product.name}</Text>
+                          <Text style={styles.offenderBrand} numberOfLines={1}>{product.brand}</Text>
+                          <View style={styles.offenderMeta}>
+                            <Text style={styles.offenderSize}>
+                              {product.current_size} {product.current_unit}
+                            </Text>
+                            {product.current_price != null && (
+                              <Text style={styles.offenderPrice}>${product.current_price.toFixed(2)}</Text>
+                            )}
+                          </View>
+                        </ScalePressable>
+                      );
+                    })}
+                  </ScrollView>
+                ) : (
+                  <ScalePressable
+                    style={styles.lockedSection}
+                    onPress={() => router.push('/settings')}
+                  >
+                    <Text style={styles.lockedIcon}>{'\u{1F512}'}</Text>
+                    <Text style={styles.lockedTitle}>Premium Feature</Text>
+                    <Text style={styles.lockedSub}>Unlock the Worst Offenders leaderboard with Premium — $5/mo</Text>
+                  </ScalePressable>
+                )}
               </AnimatedSection>
             )}
 
@@ -240,14 +251,13 @@ export default function HomeScreen() {
               <AnimatedSection delay={400} style={styles.section}>
                 <Text style={styles.sectionTitle}>Browse Categories</Text>
                 <View style={styles.catGrid}>
-                  {categories.map(({ category, count }) => (
+                  {categories.map(({ category }) => (
                     <Pressable
                       key={category}
                       style={({ pressed }) => [styles.catChip, pressed && { opacity: 0.8 }]}
-                      onPress={() => router.push('/(tabs)/search')}
+                      onPress={() => router.navigate({ pathname: '/(tabs)/search', params: { category } })}
                     >
                       <Text style={styles.catName}>{category}</Text>
-                      <Text style={styles.catCount}>{count}</Text>
                     </Pressable>
                   ))}
                 </View>
@@ -264,6 +274,7 @@ export default function HomeScreen() {
             )}
           </>
         )}
+
 
         <View style={{ height: 32 }} />
       </ScrollView>
@@ -469,6 +480,19 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     overflow: 'hidden',
   },
+
+  // Locked/Premium gate
+  lockedSection: {
+    backgroundColor: '#2c2c2e',
+    borderRadius: 18,
+    padding: 28,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(229, 57, 53, 0.2)',
+  },
+  lockedIcon: { fontSize: 32, marginBottom: 10 },
+  lockedTitle: { fontSize: 16, fontWeight: '700', fontFamily: 'Inter_700Bold', color: '#f2f2f7', marginBottom: 6 },
+  lockedSub: { fontSize: 13, color: '#a1a1a6', textAlign: 'center', lineHeight: 18 },
 
   // Empty
   emptyState: { alignItems: 'center', paddingVertical: 48 },
